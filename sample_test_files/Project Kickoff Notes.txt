@@ -1,0 +1,9 @@
+Project Kickoff Notes
+=====================
+Date: 2026-12-14
+Attendees: Engineering, Design, Operations
+
+Action Items:
+1. Validate client-side file sorting rules.
+2. Confirm PDF and CSV manifest formatting.
+3. Package deliverables into organized ZIP.

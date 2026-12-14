@@ -1,0 +1,9 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('Bracket Assembly v3'),'2;1');
+FILE_NAME('Bracket Assembly v3.step','2026-12-14T13:00:00',('Engineering'),('SortFlow'),'','','');
+FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));
+ENDSEC;
+DATA;
+ENDSEC;
+END-ISO-10303-21;

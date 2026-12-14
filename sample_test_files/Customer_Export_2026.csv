@@ -1,0 +1,5 @@
+id,company,contact_name,email,plan,mrr_usd
+1001,Northwind Labs,Ananya Patel,ananya@northwind.example,Enterprise,2400
+1002,Vanguard Robotics,Marcus Chen,mchen@vanguard.example,Pro,690
+1003,Summit Health,Elena Rostova,elena@summit.example,Enterprise,3100
+1004,Kestrel Media,David Kim,dkim@kestrel.example,Starter,190

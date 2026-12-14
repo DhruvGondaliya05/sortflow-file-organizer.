@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SortFlow — Automated File Organizer &amp; Report Generator</title>
+  <meta name="description" content="Client-side automated file organizer, batch renamer, ZIP packager, and PDF/CSV audit report generator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- External Libraries via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <i data-lucide="folder-kanban"></i>
+          </div>
+          <div class="brand-text">
+            <h1>SortFlow</h1>
+            <p>Automated File Organizer &amp; Summary Report Generator</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="privacy-badge" role="status">
+            <span class="privacy-dot" aria-hidden="true"></span>
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>100% Client-Side Processing — Files Never Leave Your Browser</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Upload & Rules Grid -->
+      <section class="workspace-grid" aria-label="File ingestion and organization rules">
+        <!-- Dropzone Panel -->
+        <div class="card dropzone-card">
+          <div class="card-header">
+            <div>
+              <h2>1. Add Files to Organize</h2>
+              <p class="card-subtitle">Drop any mix of documents, spreadsheets, media, CAD files, or archives.</p>
+            </div>
+            <button type="button" id="loadDemoBtn" class="btn btn-secondary">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span>Load Sample Demo Files</span>
+            </button>
+          </div>
+
+          <div
+            id="dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Drag and drop files here or click to browse"
+          >
+            <input
+              type="file"
+              id="fileInput"
+              class="sr-only"
+              multiple
+              aria-hidden="true"
+              tabindex="-1"
+            />
+            <div class="dropzone-icon" aria-hidden="true">
+              <i data-lucide="upload-cloud"></i>
+            </div>
+            <p class="dropzone-title">Drag &amp; drop files here</p>
+            <p class="dropzone-hint">
+              or <span class="dropzone-link">browse from your computer</span> — supports .pdf, .docx, .xlsx, .csv, .png, .mp4, .step, .dxf, .zip &amp; more
+            </p>
+          </div>
+        </div>
+
+        <!-- Naming Rules & Export Panel -->
+        <aside class="card controls-card">
+          <div class="card-header">
+            <div>
+              <h2>2. Rules &amp; Exports</h2>
+              <p class="card-subtitle">Configure filename normalization and generate deliverables.</p>
+            </div>
+          </div>
+
+          <div class="rules-list">
+            <label class="toggle-row" for="datePrefixToggle">
+              <span class="toggle-info">
+                <span class="toggle-title">Auto-Prefix with Date</span>
+                <span class="toggle-desc">Prepends <code>YYYY-MM-DD_</code> to every organized filename</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="datePrefixToggle" checked />
+                <span class="slider" aria-hidden="true"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row" for="cleanNamesToggle">
+              <span class="toggle-info">
+                <span class="toggle-title">Clean Filenames</span>
+                <span class="toggle-desc">Replaces spaces with underscores &amp; strips special characters</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="cleanNamesToggle" checked />
+                <span class="slider" aria-hidden="true"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="rule-preview" aria-live="polite">
+            <span class="rule-preview-label">Rule Preview:</span>
+            <code id="rulePreviewSample">Documents/2026-12-14_Q4_Report_Final.pdf</code>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" id="downloadZipBtn" class="btn btn-primary" disabled>
+              <i data-lucide="archive" aria-hidden="true"></i>
+              <span>Download Organized ZIP</span>
+            </button>
+            <div class="export-secondary-row">
+              <button type="button" id="downloadPdfBtn" class="btn btn-outline" disabled>
+                <i data-lucide="file-text" aria-hidden="true"></i>
+                <span>Download PDF Report</span>
+              </button>
+              <button type="button" id="exportCsvBtn" class="btn btn-outline" disabled>
+                <i data-lucide="table" aria-hidden="true"></i>
+                <span>Export CSV Log</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Live Analytics Cards -->
+      <section class="metrics-grid" aria-label="Live analytics summary">
+        <article class="metric-card">
+          <div class="metric-icon metric-icon-emerald" aria-hidden="true">
+            <i data-lucide="files"></i>
+          </div>
+          <div class="metric-body">
+            <span class="metric-label">Total Files</span>
+            <strong class="metric-value" id="metricTotalFiles">0</strong>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-icon metric-icon-slate" aria-hidden="true">
+            <i data-lucide="hard-drive"></i>
+          </div>
+          <div class="metric-body">
+            <span class="metric-label">Total Size</span>
+            <strong class="metric-value" id="metricTotalSize">0 KB</strong>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-icon metric-icon-blue" aria-hidden="true">
+            <i data-lucide="folder-tree"></i>
+          </div>
+          <div class="metric-body">
+            <span class="metric-label">Folders Created</span>
+            <strong class="metric-value" id="metricFoldersCreated">0</strong>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-icon metric-icon-amber" aria-hidden="true">
+            <i data-lucide="clock"></i>
+          </div>
+          <div class="metric-body">
+            <span class="metric-label">Est. Time Saved</span>
+            <strong class="metric-value" id="metricTimeSaved">0s</strong>
+          </div>
+        </article>
+      </section>
+
+      <!-- Filterable Preview Table -->
+      <section class="card table-card" aria-label="Organized file preview table">
+        <div class="table-toolbar">
+          <div class="filter-pills" role="tablist" aria-label="Filter files by category">
+            <button type="button" class="pill active" data-category="all" role="tab" aria-selected="true">
+              All <span class="pill-count" data-count-for="all">0</span>
+            </button>
+            <button type="button" class="pill" data-category="documents" role="tab" aria-selected="false">
+              Documents <span class="pill-count" data-count-for="documents">0</span>
+            </button>
+            <button type="button" class="pill" data-category="spreadsheets" role="tab" aria-selected="false">
+              Spreadsheets <span class="pill-count" data-count-for="spreadsheets">0</span>
+            </button>
+            <button type="button" class="pill" data-category="media" role="tab" aria-selected="false">
+              Media <span class="pill-count" data-count-for="media">0</span>
+            </button>
+            <button type="button" class="pill" data-category="technical" role="tab" aria-selected="false">
+              Technical <span class="pill-count" data-count-for="technical">0</span>
+            </button>
+            <button type="button" class="pill" data-category="others" role="tab" aria-selected="false">
+              Others <span class="pill-count" data-count-for="others">0</span>
+            </button>
+          </div>
+
+          <div class="table-search-group">
+            <div class="search-input-wrap">
+              <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search filenames or paths..."
+                aria-label="Search filenames or organized paths"
+              />
+            </div>
+            <button type="button" id="clearAllBtn" class="btn btn-ghost-danger" disabled>
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              <span>Clear All</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="file-table">
+            <thead>
+              <tr>
+                <th scope="col">Original Filename</th>
+                <th scope="col">New Organized Path</th>
+                <th scope="col">Category</th>
+                <th scope="col">File Size</th>
+                <th scope="col" class="col-actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="fileTableBody">
+              <tr class="empty-row">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">
+                      <i data-lucide="inbox"></i>
+                    </div>
+                    <p class="empty-title">No files staged yet</p>
+                    <p class="empty-desc">
+                      Drag files into the upload zone above or click <strong>Load Sample Demo Files</strong> to preview automated sorting.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>SortFlow File Organizer — Client-Side Batch Processing</span>
+        <span>Built with Vanilla JS, JSZip, jsPDF &amp; Lucide</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

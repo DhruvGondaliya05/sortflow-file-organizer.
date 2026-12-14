@@ -1,0 +1,15 @@
+{
+  "appName": "SortFlow",
+  "version": "1.0.0",
+  "rules": {
+    "autoDatePrefix": true,
+    "cleanFilenames": true
+  },
+  "categories": [
+    "Documents",
+    "Spreadsheets_and_Data",
+    "Images_and_Media",
+    "CAD_and_Technical",
+    "Archives_and_Others"
+  ]
+}
